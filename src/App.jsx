@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { calculatePlan } from './calculations.js'
 
 const sample = {
