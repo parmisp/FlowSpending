@@ -52,3 +52,31 @@ Replace `YOUR_USERNAME` with your GitHub username. If Git asks you to sign in, f
 - Add goal progress and multiple savings goals.
 - Verify each class ratio before adding it to the Learn screen or calculations.
 - Add a backend and account security only when the product genuinely needs cross-device saving.
+
+## Accounts, debt and spending room
+
+- `src/AccountApp.jsx` contains sign in, create account, password recovery and account plan loading.
+- `src/supabase.js` reads the two public connection settings. Follow [Supabase setup](supabase/SETUP.md) to enable accounts and cloud saving.
+- `src/PlanningExtras.jsx` contains debt payoff inputs, available fun/buffer money and optional savings education.
+- Debt estimates use balance divided by months, starting next month through the chosen month, with the minimum payment as a floor. Interest, fees and future borrowing are excluded. Do not also enter that same payment in the expense list.
+- Fun/buffer money is the nonnegative amount remaining after entered expenses, debt payments and suggested goal savings. It is extra room beyond any fun expenses already listed.
+- The 20% comparison uses take-home income and is an educational reference, not a savings limit or the course's gross-income savings ratio.
+- Account saving is explicit via Save plan; guest saving stays automatic in this browser.
+
+Use a Node version supported by Vite (20.19+ or 22.12+). Run `npm test` for calculation checks and `npm run build` for the production build. A live Supabase project is required to verify email delivery and account isolation end to end.
+
+## Savings tracking and gross income
+
+`src/SavingsTracker.jsx` records a starting balance plus dated deposits and withdrawals for the current single goal. These are self-reported records, not bank transfers or assets held by FlowSpending. Record a deposit only after setting money aside. The balance reduces the remaining goal; it is not deducted again from planned cash flow. Account Save plan includes this history, guest history stays in localStorage, and demo history is temporary. Renaming the goal renames the same goal/history; separate goals are not yet supported.
+
+Savings suggestions now use (goal target − recorded savings) ÷ months remaining, capped by surplus after the chosen fun/buffer preference. The projected duration assumes no returns and a constant future deposit.
+
+`src/IncomeFields.jsx` offers net or gross employment income. Existing saved plans default to net, so they are never unexpectedly taxed. `src/taxes.js` implements an **Ontario-only 2026 annual planning estimate** for full-year residents/employees age 18–64, one regular job, standard credits and CPP/EI participation. Unsupported provinces block the estimate; they never use Ontario as a silent fallback. Use actual net pay for other situations.
+
+The estimate includes federal/provincial brackets, basic personal credits (including the federal phaseout), Canada employment credit, base CPP credits, enhanced CPP deductions, CPP2, EI, Ontario surtax, basic Ontario tax reduction and health premium. It excludes extra deductions/credits, workplace deductions, refundable benefits, self-employment and payroll timing/YTD adjustments. It is not a tax-return calculation. Rates are explicitly fixed to 2026 and must be reviewed before adding another year.
+
+Sources checked September 25, 2026:
+- [CRA T4127 January 2026](https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html)
+- [CRA July update: Ontario unchanged](https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jul/t4127-jul-payroll-deductions-formulas.html)
+- [Ontario payroll tables and health premium](https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html)
+- [2026 EI rates](https://www.canada.ca/en/employment-social-development/programs/ei/ei-list/ei-employers/premium-reduction-program/2026-maximum-insurable-earnings.html)
