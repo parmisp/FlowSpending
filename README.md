@@ -80,3 +80,14 @@ Sources checked September 25, 2026:
 - [CRA July update: Ontario unchanged](https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jul/t4127-jul-payroll-deductions-formulas.html)
 - [Ontario payroll tables and health premium](https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html)
 - [2026 EI rates](https://www.canada.ca/en/employment-social-development/programs/ei/ei-list/ei-employers/premium-reduction-program/2026-maximum-insurable-earnings.html)
+
+## Actual activity and progress
+
+The Activity tab records dated take-home income and spending with descriptions and categories. Users can edit/remove entries, select a month, and inspect cumulative spending or recorded savings using a day slider. The plan remains separate: logged payments do not automatically change debt balances or expense inputs.
+
+- `src/Activity.jsx`: activity form, month selector, graphs, feedback and history.
+- `src/activity.js`: date validation, monthly aggregation and chart series (money summed in cents).
+- Savings shown here use the existing `savingsEntries` ledger. Recording via either screen creates one record, not a duplicate.
+- Monthly feedback compares logs with the **current** plan; historical budget snapshots and automatic bank imports are not implemented. Missing logs are not assumed to be zero actual spending. No daily pacing forecast is made for uneven bills or paydays.
+- Cash change includes savings transfers, while spending excludes them. Annual bills are compared to monthly set-asides with an explicit explanation.
+- Activity is stored inside the existing plan JSON: account users click Save plan, guests save locally, demo entries are temporary. No database migration is needed.

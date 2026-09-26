@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { calculatePlan } from './calculations.js'
+import Activity from './Activity.jsx'
 import IncomeFields from './IncomeFields.jsx'
 import SavingsTracker, { SavingsGuide } from './SavingsTracker.jsx'
 import { Debts, SpendingRoom } from './PlanningExtras.jsx'
@@ -18,6 +19,11 @@ const sample = {
 const demoPlan = () => {
   const today = new Date()
   return { ...sample, income: '1800', openingSavings: '300', savingsBuffer: '200',
+    activities: [
+      { id: 'demo-pay', type: 'income', amount: 1800, category: 'variable', note: 'Payday', date: `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-01` },
+      { id: 'demo-rent', type: 'expense', amount: 950, category: 'fixed', note: 'Rent', date: `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-01` },
+      { id: 'demo-food', type: 'expense', amount: 64.25, category: 'variable', note: 'Weekly groceries', date: `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(Math.min(5,today.getDate())).padStart(2,'0')}` }
+    ],
     savingsEntries: [{ id: 'demo-savings', kind: 'deposit', amount: 150, date: `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-01` }],
     expenses: sample.expenses.filter(item => item.type !== 'debt').map(item => ({ ...item })),
     debts: [{ id: 'demo-debt', name: 'Student loan', balance: '3600', minimum: '100', payoffMonth: `${today.getFullYear() + 1}-${String(today.getMonth() + 1).padStart(2, '0')}` }]
@@ -95,6 +101,7 @@ export default function App({ account, initialData, onSave, onSignOut, onAccount
       <p className="side-caption">YOUR MONEY, WITH PURPOSE</p>
       <nav aria-label="Main navigation">
         <button className={page === 'plan' ? 'nav-link active' : 'nav-link'} onClick={() => setPage('plan')}><span>◫</span> My plan</button>
+        <button aria-label="Activity" className={page === 'activity' ? 'nav-link active' : 'nav-link'} onClick={() => setPage('activity')}><span>↗</span> Activity</button>
         <button className={page === 'learn' ? 'nav-link active' : 'nav-link'} onClick={() => setPage('learn')}><span>✳</span> Learn</button>
       </nav>
       <div className="side-bottom"><div className="tip-icon">✦</div><strong>Make room for what matters.</strong><p>A flexible plan for the life you actually live.</p></div>
@@ -104,7 +111,7 @@ export default function App({ account, initialData, onSave, onSignOut, onAccount
       <header className="topbar"><span>PERSONAL FINANCE, SIMPLIFIED</span><div className="account-actions">{demo && <span className="demo-pill">DEMO MODE</span>}{account ? <><span className="account-email">{account.email}</span><button className="small-primary" disabled={saving} onClick={save}>{saving ? 'Saving…' : 'Save plan'}</button><button className="ghost" disabled={saving} onClick={signOut}>Sign out</button></> : <button className="ghost" onClick={onAccount}>{demo ? 'Exit demo' : 'Sign in / Create account'}</button>}</div></header>
       {demo && <p className="save-status">You’re exploring sample numbers. Changes are temporary and reset when you leave or refresh.</p>}
       {(saveStatus || dirty) && <p className="save-status" role="status">{dirty ? 'Unsaved changes. ' : ''}{saveStatus}</p>}
-      {page === 'plan' ? <>
+      {page === 'activity' ? <Activity data={data} update={update} result={result} onPlan={() => setPage('plan')} /> : page === 'plan' ? <>
         <section className="hero"><div><p className="eyebrow">YOUR SPENDING PLAN</p><h1>Money feels better<br />when it <em>flows.</em></h1><p className="hero-sub">See what comes in, plan for what goes out, and save for what matters to you.</p><button className="text-link light" onClick={() => setPage('learn')}>Learn how this works <span>↗</span></button></div><div className="hero-art" aria-hidden="true"><span className="orb orb-one"></span><span className="orb orb-two"></span><span className="hero-arrow">↗</span></div></section>
 
         <div className="content"><div className="heading-row"><div><p className="eyebrow muted">LET'S GET INTO IT</p><h2>Build your plan</h2><p className="subtle">Changes update your plan instantly. Include all your regular costs.</p></div><div className="plan-actions">{demo && <button className="ghost" onClick={() => { setData(demoPlan()); setEditOpen(false) }}>Reset demo</button>}<button className="ghost" onClick={reset}>Clear plan</button></div></div>
@@ -127,6 +134,7 @@ export default function App({ account, initialData, onSave, onSignOut, onAccount
             <SpendingRoom result={result} />
             <div className="privacy-note">{demo ? 'Demo changes are temporary. Exit demo to sign in or create an account.' : account ? 'Use Save plan to store your latest changes in your account.' : 'Guest data stays in this browser. Sign in to save a plan across devices.'}</div></>}
           </div></div>
+          <div className="activity-invite"><div><strong>Put your plan into practice.</strong><p>Log what happens and watch your progress over time.</p></div><button className="small-primary" onClick={() => setPage('activity')}>Track my activity →</button></div>
           <footer>FlowSpending · Plan with purpose, spend with confidence.</footer>
         </div>
       </> : <div className="learn-page"><button className="back-link" onClick={() => setPage('plan')}>← Back to my plan</button><p className="eyebrow muted">LEARN AT YOUR OWN PACE</p><h1>Understand your money,<br /><em>on your terms.</em></h1><p className="learn-intro">Understand the choices behind your plan. You can use the plan without reading any of them.</p><div className="learn-grid"><article className="learn-card"><span>01 / THE BASICS</span><h2>Where does my monthly number come from?</h2><p>We turn each pay period into an average monthly amount: weekly × 52 ÷ 12; every two weeks × 26 ÷ 12; monthly stays the same; yearly ÷ 12. Some months have an extra paycheque, so this is an average, not a payment calendar.</p></article><article className="learn-card"><span>02 / CASH FLOW</span><h2>What is a cash surplus?</h2><p>Cash flow is money received minus money spent. A positive number means there is money left to assign; a negative number means the plan needs adjusting. Annual expenses are divided by 12 before we subtract them.</p></article><article className="learn-card"><span>03 / GOALS</span><h2>Why this savings amount?</h2><p>Your goal amount minus recorded savings, divided by months remaining, gives a target monthly deposit. We compare that with what remains after expenses and your chosen fun/buffer amount, then suggest no more than that available amount. You decide whether the goal or timeline fits your life.</p></article><article className="learn-card"><span>04 / YOUR VALUES</span><h2>A spending plan should fit you.</h2><p>Start financial planning with your values and goals. Review your plan as circumstances change. A spending plan is a guide you can edit, not a score or a rule about what you are allowed to enjoy.</p></article></div><div className="future-note"><strong>Coming later:</strong> net worth, liquidity, debt-payment and savings ratios, and simple versus compound interest. We'll check each class formula before adding it to the app.</div></div>}
